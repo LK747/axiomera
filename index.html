@@ -1,0 +1,1287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lokesh | Axiomera</title>
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --bg-primary: #080012;
+            --bg-secondary: #0e0020;
+            --purple-mid: #4a00a0;
+            --purple-bright: #8800ff;
+            --purple-neon: #bf00ff;
+            --cyan-neon: #00ffff;
+            --pink-neon: #ff00aa;
+            --white: #f0e8ff;
+            --grey: #8878a0;
+            --card-bg: rgba(14, 0, 32, 0.8);
+        }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--white);
+            font-family: 'Courier New', Courier, monospace;
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* CRT scanlines */
+        body::after {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background: repeating-linear-gradient(
+                to bottom,
+                transparent 0px, transparent 2px,
+                rgba(0,0,0,0.08) 2px, rgba(0,0,0,0.08) 4px
+            );
+            pointer-events: none;
+            z-index: 9999;
+        }
+
+        /* ── NAV ── */
+        nav {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            z-index: 1000;
+            padding: 1rem 2.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(8,0,18,0.85);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(136,0,255,0.25);
+        }
+
+        .nav-logo {
+            font-size: 1.3rem;
+            font-weight: 900;
+            color: var(--purple-neon);
+            text-shadow: 0 0 12px var(--purple-neon), 0 0 35px var(--purple-bright);
+            letter-spacing: 0.25em;
+            text-decoration: none;
+        }
+
+        .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+
+        .nav-links a {
+            color: var(--grey);
+            text-decoration: none;
+            font-size: 0.78rem;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            transition: color 0.25s, text-shadow 0.25s;
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            color: var(--cyan-neon);
+            text-shadow: 0 0 10px var(--cyan-neon);
+        }
+
+        /* ── HERO ── */
+        #hero {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Stars */
+        #stars { position: absolute; inset: 0; }
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle var(--dur, 3s) infinite alternate var(--del, 0s);
+        }
+        @keyframes twinkle { from { opacity: 0.15; } to { opacity: 1; } }
+
+        /* Synthwave grid floor */
+        .grid-bg {
+            position: absolute;
+            bottom: 0; left: 0; right: 0;
+            height: 55%;
+            overflow: hidden;
+        }
+        .grid-lines {
+            position: absolute;
+            width: 200%; height: 300%;
+            top: 0; left: -50%;
+            background-image:
+                linear-gradient(to right, rgba(136,0,255,0.28) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(136,0,255,0.28) 1px, transparent 1px);
+            background-size: 70px 70px;
+            transform: rotateX(65deg) translateY(-35%);
+            animation: gridScroll 10s linear infinite;
+        }
+        @keyframes gridScroll {
+            from { transform: rotateX(65deg) translateY(-35%); }
+            to   { transform: rotateX(65deg) translateY(0%); }
+        }
+
+        /* Grid horizon glow */
+        .grid-bg::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 40%;
+            background: linear-gradient(to bottom, var(--bg-primary), transparent);
+        }
+
+        /* Sun */
+        .retro-sun {
+            position: absolute;
+            bottom: 42%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 220px;
+            height: 110px;
+            border-radius: 110px 110px 0 0;
+            background: linear-gradient(to bottom, #ff00cc, #ff8800);
+            box-shadow: 0 0 60px #ff00cc, 0 0 120px rgba(255,0,200,0.4);
+            overflow: hidden;
+        }
+        .sun-stripe {
+            position: absolute;
+            left: 0; right: 0;
+            background: var(--bg-primary);
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+            padding: 0 1rem;
+        }
+
+        .hero-tagline {
+            font-size: 0.85rem;
+            color: var(--cyan-neon);
+            letter-spacing: 0.35em;
+            text-transform: uppercase;
+            margin-bottom: 1.2rem;
+            text-shadow: 0 0 12px var(--cyan-neon);
+        }
+
+        .hero-title {
+            font-size: clamp(3.5rem, 11vw, 8rem);
+            font-weight: 900;
+            color: var(--white);
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            text-shadow: 0 0 25px var(--purple-neon), 0 0 70px var(--purple-bright);
+            animation: glitch 7s infinite;
+            position: relative;
+            display: inline-block;
+        }
+
+        .hero-title::before, .hero-title::after {
+            content: attr(data-text);
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+        }
+        .hero-title::before {
+            color: var(--cyan-neon);
+            animation: glitch-top 7s infinite;
+            clip-path: polygon(0 0, 100% 0, 100% 38%, 0 38%);
+            opacity: 0;
+        }
+        .hero-title::after {
+            color: var(--pink-neon);
+            animation: glitch-bot 7s infinite;
+            clip-path: polygon(0 62%, 100% 62%, 100% 100%, 0 100%);
+            opacity: 0;
+        }
+
+        @keyframes glitch {
+            0%,88%,100% { transform: none; }
+            89% { transform: translate(-3px, 1px) skewX(-1deg); }
+            90% { transform: translate(3px, -1px) skewX(1deg); }
+            91% { transform: none; }
+        }
+        @keyframes glitch-top {
+            0%,88%,100% { opacity:0; transform:none; }
+            89% { opacity:0.9; transform: translate(4px,0); }
+            90% { opacity:0.9; transform: translate(-4px,0); }
+            91% { opacity:0; transform:none; }
+        }
+        @keyframes glitch-bot {
+            0%,88%,100% { opacity:0; transform:none; }
+            89% { opacity:0.9; transform: translate(-4px,0); }
+            90% { opacity:0.9; transform: translate(4px,0); }
+            91% { opacity:0; transform:none; }
+        }
+
+        .hero-name {
+            font-size: clamp(1rem, 3vw, 1.6rem);
+            color: var(--grey);
+            margin-top: 0.8rem;
+            letter-spacing: 0.08em;
+        }
+        .hero-name .name { color: var(--white); }
+        .hero-name .role { color: var(--purple-neon); text-shadow: 0 0 8px var(--purple-neon); }
+
+        .hero-cta {
+            margin-top: 2.5rem;
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 0.75rem 2rem;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85rem;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            text-decoration: none;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-block;
+        }
+        .btn-primary {
+            background: var(--purple-bright);
+            color: #fff;
+            box-shadow: 0 0 20px rgba(136,0,255,0.5);
+        }
+        .btn-primary:hover {
+            background: var(--purple-neon);
+            box-shadow: 0 0 40px rgba(191,0,255,0.8);
+            transform: translateY(-3px);
+        }
+        .btn-outline {
+            background: transparent;
+            color: var(--cyan-neon);
+            border: 1px solid var(--cyan-neon);
+        }
+        .btn-outline:hover {
+            background: rgba(0,255,255,0.08);
+            box-shadow: 0 0 25px rgba(0,255,255,0.4);
+            transform: translateY(-3px);
+        }
+
+        .scroll-hint {
+            position: absolute;
+            bottom: 2rem; left: 50%;
+            transform: translateX(-50%);
+            color: rgba(136,0,255,0.5);
+            font-size: 0.7rem;
+            letter-spacing: 0.25em;
+            text-transform: uppercase;
+            animation: pulse-down 2s ease-in-out infinite;
+        }
+        @keyframes pulse-down {
+            0%,100% { transform: translateX(-50%) translateY(0); opacity:0.5; }
+            50%      { transform: translateX(-50%) translateY(8px); opacity:1; }
+        }
+
+        /* ── AI BANNER ── */
+        .ai-banner {
+            background: rgba(14,0,32,0.9);
+            border-top: 1px solid rgba(136,0,255,0.3);
+            border-bottom: 1px solid rgba(136,0,255,0.3);
+            padding: 0.9rem 2rem;
+            text-align: center;
+            font-size: 0.78rem;
+            color: var(--grey);
+            letter-spacing: 0.04em;
+            line-height: 1.7;
+        }
+        .ai-banner strong { color: var(--purple-neon); }
+
+        /* ── SHARED SECTION STYLES ── */
+        .section-wrap {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 5.5rem 2rem;
+        }
+
+        .sec-label {
+            font-size: 0.72rem;
+            color: var(--purple-neon);
+            letter-spacing: 0.35em;
+            text-transform: uppercase;
+            text-shadow: 0 0 8px var(--purple-neon);
+            margin-bottom: 0.5rem;
+        }
+        .sec-title {
+            font-size: clamp(2rem, 5vw, 3rem);
+            font-weight: 700;
+            color: var(--white);
+            text-shadow: 0 0 20px rgba(136,0,255,0.25);
+        }
+        .divider {
+            width: 60px; height: 2px;
+            background: linear-gradient(to right, var(--purple-bright), var(--cyan-neon));
+            box-shadow: 0 0 10px var(--purple-neon);
+            margin: 1rem 0 3rem;
+        }
+
+        /* ── ABOUT ── */
+        .about-grid {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 3rem;
+            align-items: start;
+        }
+
+        .about-text p {
+            color: var(--grey);
+            font-size: 0.98rem;
+            line-height: 1.9;
+            margin-bottom: 1.3rem;
+        }
+        .about-text p .hi { color: var(--white); }
+        .about-text p .glow { color: var(--purple-neon); text-shadow: 0 0 8px var(--purple-neon); }
+
+        .tag-cloud { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1.5rem; }
+        .tag {
+            padding: 0.3rem 0.85rem;
+            border: 1px solid rgba(136,0,255,0.4);
+            color: var(--grey);
+            font-size: 0.78rem;
+            letter-spacing: 0.05em;
+            background: rgba(136,0,255,0.04);
+            transition: all 0.25s;
+            cursor: default;
+        }
+        .tag:hover {
+            border-color: var(--purple-neon);
+            color: var(--purple-neon);
+            background: rgba(136,0,255,0.12);
+            box-shadow: 0 0 8px rgba(191,0,255,0.3);
+        }
+
+        .profile-card {
+            background: var(--card-bg);
+            border: 1px solid rgba(136,0,255,0.3);
+            padding: 2rem;
+            position: relative;
+        }
+        .corner { position: absolute; width: 16px; height: 16px; }
+        .c-tl { top:-1px; left:-1px; border-top:2px solid var(--purple-neon); border-left:2px solid var(--purple-neon); }
+        .c-tr { top:-1px; right:-1px; border-top:2px solid var(--purple-neon); border-right:2px solid var(--purple-neon); }
+        .c-bl { bottom:-1px; left:-1px; border-bottom:2px solid var(--purple-neon); border-left:2px solid var(--purple-neon); }
+        .c-br { bottom:-1px; right:-1px; border-bottom:2px solid var(--purple-neon); border-right:2px solid var(--purple-neon); }
+
+        .profile-row { margin-bottom: 1.3rem; }
+        .profile-row:last-child { margin-bottom: 0; }
+        .pr-label {
+            font-size: 0.68rem;
+            color: rgba(136,80,255,0.7);
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            margin-bottom: 0.25rem;
+        }
+        .pr-val { font-size: 0.95rem; color: var(--white); }
+        .pr-val .accent { color: var(--cyan-neon); text-shadow: 0 0 8px var(--cyan-neon); }
+
+        /* ── AXIOMERA ── */
+        .axm-intro {
+            font-size: 1rem;
+            color: var(--grey);
+            line-height: 1.9;
+            max-width: 740px;
+            margin-bottom: 1.5rem;
+        }
+        .axm-intro .hi { color: var(--white); }
+        .axm-intro .glow { color: var(--purple-neon); text-shadow: 0 0 8px var(--purple-neon); }
+
+        .divisions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.2rem;
+            margin-top: 3rem;
+        }
+
+        .div-card {
+            background: var(--card-bg);
+            border: 1px solid rgba(136,0,255,0.2);
+            padding: 1.5rem;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+            cursor: default;
+        }
+        .div-card::after {
+            content: '';
+            position: absolute;
+            bottom: 0; left: 0;
+            height: 2px; width: 0;
+            background: linear-gradient(to right, var(--purple-bright), var(--cyan-neon));
+            transition: width 0.4s;
+        }
+        .div-card:hover { border-color: rgba(136,0,255,0.55); transform: translateY(-4px); box-shadow: 0 8px 30px rgba(136,0,255,0.15); }
+        .div-card:hover::after { width: 100%; }
+
+        .div-glyph { font-size: 1.4rem; margin-bottom: 0.7rem; color: var(--purple-neon); }
+        .div-name {
+            font-size: 0.78rem;
+            color: var(--purple-neon);
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            text-shadow: 0 0 8px var(--purple-neon);
+            margin-bottom: 0.6rem;
+        }
+        .div-desc { font-size: 0.88rem; color: var(--grey); line-height: 1.65; }
+        .status-badge {
+            display: inline-block;
+            margin-top: 1rem;
+            font-size: 0.65rem;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            padding: 0.2rem 0.6rem;
+            border: 1px solid;
+        }
+        .status-active { border-color: rgba(0,255,150,0.5); color: #00ff96; }
+        .status-forming { border-color: rgba(136,0,255,0.4); color: #aa88ff; }
+
+        /* ── PROJECTS ── */
+        .projects-coming {
+            border: 1px dashed rgba(136,0,255,0.3);
+            background: rgba(136,0,255,0.03);
+            padding: 4rem 2rem;
+            text-align: center;
+        }
+        .projects-coming .big { font-size: 2.5rem; margin-bottom: 1rem; opacity: 0.6; }
+        .projects-coming p { color: var(--grey); font-size: 0.9rem; line-height: 1.8; }
+        .projects-coming p + p { margin-top: 0.5rem; font-size: 0.78rem; }
+
+        /* Project list */
+        .project-list { display: flex; flex-direction: column; gap: 1.4rem; }
+
+        .project-card {
+            background: var(--card-bg);
+            border: 1px solid rgba(136,0,255,0.22);
+            padding: 1.8rem;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s;
+        }
+        .project-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; bottom: 0;
+            width: 3px;
+            background: linear-gradient(to bottom, var(--purple-bright), var(--cyan-neon));
+            box-shadow: 0 0 12px var(--purple-neon);
+        }
+        .project-card:hover {
+            border-color: rgba(136,0,255,0.5);
+            transform: translateX(6px);
+            box-shadow: -6px 0 30px rgba(136,0,255,0.12);
+        }
+
+        /* Featured (flagship) card */
+        .project-card.featured {
+            border-color: rgba(191,0,255,0.45);
+            background: linear-gradient(135deg, rgba(40,0,80,0.55), rgba(14,0,32,0.85));
+            box-shadow: 0 0 30px rgba(136,0,255,0.12);
+        }
+        .featured-flag {
+            display: inline-block;
+            font-size: 0.62rem;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: #ffd400;
+            border: 1px solid rgba(255,212,0,0.5);
+            padding: 0.18rem 0.6rem;
+            margin-bottom: 0.9rem;
+            text-shadow: 0 0 8px rgba(255,212,0,0.5);
+        }
+
+        .proj-head {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 0.4rem;
+        }
+        .proj-name {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--white);
+            letter-spacing: 0.03em;
+        }
+        .proj-name .ax { color: var(--purple-neon); text-shadow: 0 0 10px var(--purple-neon); }
+        .proj-domain {
+            font-size: 0.64rem;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            color: var(--cyan-neon);
+            border: 1px solid rgba(0,255,255,0.3);
+            padding: 0.2rem 0.55rem;
+            white-space: nowrap;
+        }
+        .proj-tagline {
+            font-size: 0.78rem;
+            color: var(--purple-neon);
+            letter-spacing: 0.05em;
+            margin-bottom: 0.8rem;
+        }
+        .proj-desc { color: var(--grey); font-size: 0.92rem; line-height: 1.8; }
+        .proj-meta {
+            display: flex;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+            margin-top: 1.1rem;
+            padding-top: 1rem;
+            border-top: 1px solid rgba(136,0,255,0.12);
+        }
+        .proj-meta-item { font-size: 0.72rem; color: var(--grey); }
+        .proj-meta-item .k { color: rgba(136,80,255,0.7); text-transform: uppercase; letter-spacing: 0.12em; display: block; margin-bottom: 0.15rem; font-size: 0.62rem; }
+        .proj-meta-item .v { color: var(--white); }
+        .proj-meta-item .v.live { color: #00ff96; }
+
+        /* PharmOS live preview */
+        .sys-preview {
+            margin-top: 1.4rem;
+            border: 1px solid rgba(0,255,255,0.22);
+            background: rgba(2,0,10,0.6);
+            box-shadow: inset 0 0 30px rgba(136,0,255,0.08);
+        }
+        .sys-bar {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 0.8rem;
+            border-bottom: 1px solid rgba(0,255,255,0.15);
+            background: rgba(136,0,255,0.06);
+        }
+        .sys-dot { width: 8px; height: 8px; border-radius: 50%; }
+        .sys-dot.r { background: #ff3b6b; box-shadow: 0 0 6px #ff3b6b; }
+        .sys-dot.y { background: #ffd400; box-shadow: 0 0 6px #ffd400; }
+        .sys-dot.g { background: #00ff96; box-shadow: 0 0 6px #00ff96; }
+        .sys-path {
+            margin-left: 0.4rem;
+            font-size: 0.66rem;
+            letter-spacing: 0.08em;
+            color: var(--grey);
+        }
+        .sys-path .blink { color: var(--cyan-neon); animation: blink 1.1s steps(1) infinite; }
+        @keyframes blink { 50% { opacity: 0; } }
+
+        .sys-body { padding: 0.85rem; }
+
+        /* ── Reconstructed PharmOS clinical console ── */
+        .ui-render {
+            display: grid;
+            grid-template-columns: 1fr 1.15fr;
+            gap: 0.7rem;
+            font-size: 0.66rem;
+            line-height: 1.4;
+        }
+        @media (max-width: 620px) { .ui-render { grid-template-columns: 1fr; } }
+
+        /* PK graph inside the assessment pane */
+        .ui-plot {
+            border: 1px solid rgba(0,255,255,0.18);
+            background: rgba(2,0,10,0.55);
+            padding: 0.5rem 0.55rem 0.45rem;
+        }
+        .ui-plot svg { width: 100%; height: auto; display: block; }
+        .pk-line { fill: none; stroke-width: 1.6; }
+        .pk-line.w { stroke: var(--cyan-neon); filter: drop-shadow(0 0 3px var(--cyan-neon)); }
+        .pk-line.c { stroke: var(--pink-neon); filter: drop-shadow(0 0 3px var(--pink-neon)); }
+        .pk-line.o { stroke: #ffb000; filter: drop-shadow(0 0 3px #ffb000); }
+        .plot-legend { display: flex; gap: 0.8rem; margin-top: 0.35rem; font-size: 0.58rem; color: var(--grey); }
+        .plot-legend .lg::before { content: '━ '; font-weight: 700; }
+        .plot-legend .lg.w::before { color: var(--cyan-neon); }
+        .plot-legend .lg.c::before { color: var(--pink-neon); }
+        .plot-legend .lg.o::before { color: #ffb000; }
+
+        /* Recommended dosing table (full width) */
+        .ui-rec { margin-top: 0.7rem; border: 1px solid rgba(136,0,255,0.2); background: rgba(10,0,24,0.6); padding: 0.55rem 0.6rem 0.6rem; }
+        .rec-table { width: 100%; border-collapse: collapse; font-size: 0.62rem; }
+        .rec-table th { text-align: left; color: rgba(136,80,255,0.85); font-weight: 600; font-size: 0.58rem; letter-spacing: 0.06em; text-transform: uppercase; padding: 0.2rem 0.4rem; border-bottom: 1px solid rgba(136,0,255,0.18); }
+        .rec-table td { padding: 0.35rem 0.4rem; border-bottom: 1px solid rgba(136,0,255,0.08); vertical-align: top; color: var(--grey); }
+        .rec-table .drug { color: var(--white); white-space: nowrap; }
+        .rec-table .cur { color: var(--grey); white-space: nowrap; }
+        .rec-table .rec { color: #00ff96; white-space: nowrap; }
+        .rec-table .why { color: var(--grey); line-height: 1.4; }
+        .rec-table tr.hold .rec { color: var(--grey); }
+        .chg-badge { font-size: 0.5rem; letter-spacing: 0.06em; color: #ffb000; border: 1px solid rgba(255,176,0,0.5); padding: 0.04rem 0.28rem; margin-left: 0.35rem; vertical-align: middle; }
+        .ui-col { display: flex; flex-direction: column; gap: 0.6rem; }
+        .ui-block {
+            border: 1px solid rgba(136,0,255,0.2);
+            background: rgba(10,0,24,0.6);
+            padding: 0.55rem 0.6rem;
+        }
+        .ui-h {
+            font-size: 0.6rem;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: rgba(136,80,255,0.85);
+            margin-bottom: 0.45rem;
+        }
+        .ui-h.cy { color: var(--cyan-neon); text-shadow: 0 0 8px rgba(0,255,255,0.4); }
+
+        .ui-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 0.3rem 0.5rem; }
+        .ui-fields .f { display: flex; justify-content: space-between; gap: 0.4rem; border-bottom: 1px solid rgba(136,0,255,0.1); padding-bottom: 2px; }
+        .ui-fields .f span { color: var(--grey); }
+        .ui-fields .f b { color: var(--white); font-weight: 600; }
+        .ui-fields .f b.warn { color: #ffb000; }
+
+        .ui-meds { display: flex; flex-direction: column; gap: 0.3rem; }
+        .med { display: flex; justify-content: space-between; align-items: center; background: rgba(136,0,255,0.07); border-left: 2px solid var(--cyan-neon); padding: 0.25rem 0.45rem; }
+        .med span { color: var(--white); }
+        .med i { color: var(--grey); font-style: normal; }
+
+        .geno-pill { background: rgba(0,255,255,0.07); border: 1px solid rgba(0,255,255,0.25); color: var(--cyan-neon); padding: 0.3rem 0.45rem; font-size: 0.62rem; }
+
+        .ui-run {
+            margin-top: 0.1rem;
+            background: linear-gradient(90deg, var(--purple-bright), var(--purple-neon));
+            color: #fff; border: none; padding: 0.5rem; font-size: 0.66rem;
+            letter-spacing: 0.08em; cursor: default; font-family: inherit;
+            box-shadow: 0 0 14px rgba(191,0,255,0.4);
+        }
+
+        .finding { border: 1px solid rgba(136,0,255,0.18); border-left-width: 3px; background: rgba(10,0,24,0.6); padding: 0.45rem 0.55rem; }
+        .finding.amber { border-left-color: #ffb000; }
+        .finding.red   { border-left-color: #ff3b6b; }
+        .finding.sig   { border-left-color: var(--cyan-neon); }
+        .fd-top { color: var(--white); display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; }
+        .fd-sub { color: var(--grey); margin-top: 0.25rem; font-size: 0.6rem; }
+        .risk-badge { font-size: 0.54rem; letter-spacing: 0.08em; padding: 0.1rem 0.35rem; border: 1px solid; }
+        .risk-badge.mod  { color: #ffb000; border-color: rgba(255,176,0,0.5); }
+        .risk-badge.high { color: #ff3b6b; border-color: rgba(255,59,107,0.55); background: rgba(255,59,107,0.08); }
+        .risk-badge.sigb { color: var(--cyan-neon); border-color: rgba(0,255,255,0.4); }
+        .risk-bar { height: 5px; background: rgba(255,255,255,0.06); margin: 0.35rem 0 0.1rem; overflow: hidden; }
+        .risk-bar i { display: block; height: 100%; background: linear-gradient(90deg, #ffb000, #ff3b6b); box-shadow: 0 0 8px #ff3b6b; }
+
+        .disposition { display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; margin-top: 0.1rem; font-size: 0.6rem; color: var(--grey); }
+        .disp { padding: 0.22rem 0.5rem; border: 1px solid; font-size: 0.58rem; letter-spacing: 0.05em; }
+        .disp.accept { color: #00ff96; border-color: rgba(0,255,150,0.4); }
+        .disp.modify { color: #ffb000; border-color: rgba(255,176,0,0.4); }
+        .disp.reject { color: #ff3b6b; border-color: rgba(255,59,107,0.4); }
+
+        .ui-caption {
+            margin-top: 0.7rem;
+            font-size: 0.64rem;
+            line-height: 1.6;
+            color: var(--grey);
+            letter-spacing: 0.03em;
+            text-align: center;
+            border: 1px solid rgba(255,176,0,0.3);
+            background: rgba(255,176,0,0.05);
+            padding: 0.55rem 0.7rem;
+        }
+        .ui-caption .accent { color: var(--cyan-neon); }
+        .ui-caption strong { color: var(--white); font-weight: 600; }
+        .ui-caption .ui-disclaimer {
+            color: #ffb000;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            font-size: 0.6rem;
+        }
+
+        /* ── Mechanism explainer ── */
+        .mech { margin-top: 1.4rem; }
+        .mech-h { font-size: 0.65rem; letter-spacing: 0.12em; color: var(--purple-neon); margin-bottom: 0.9rem; }
+        .mech-flow {
+            display: flex; align-items: stretch; flex-wrap: wrap; gap: 0.4rem;
+            margin-bottom: 1.2rem;
+        }
+        .mech-step {
+            flex: 1 1 120px;
+            border: 1px solid rgba(0,255,255,0.2);
+            background: rgba(0,255,255,0.04);
+            padding: 0.55rem 0.6rem;
+            text-align: center;
+        }
+        .mech-step b { display: block; color: var(--white); font-size: 0.78rem; letter-spacing: 0.02em; }
+        .mech-step small { display: block; color: var(--grey); font-size: 0.62rem; margin-top: 0.2rem; }
+        .mech-arrow { align-self: center; color: var(--purple-neon); font-size: 1rem; }
+        @media (max-width: 620px) { .mech-arrow { transform: rotate(90deg); align-self: center; } }
+
+        .mech-principles { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; }
+        @media (max-width: 620px) { .mech-principles { grid-template-columns: 1fr; } }
+        .mech-principles div { font-size: 0.82rem; color: var(--grey); line-height: 1.7; }
+        .mech-principles b { color: var(--cyan-neon); }
+
+        /* ── Validation stat strip ── */
+        .proof-strip {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.6rem;
+            margin-top: 1.6rem;
+        }
+        @media (max-width: 620px) { .proof-strip { grid-template-columns: 1fr 1fr; } }
+        .proof-stat {
+            border: 1px solid rgba(136,0,255,0.22);
+            background: linear-gradient(160deg, rgba(136,0,255,0.08), rgba(10,0,24,0.4));
+            padding: 0.9rem 0.6rem;
+            text-align: center;
+        }
+        .proof-stat .num {
+            display: block;
+            font-size: 1.7rem;
+            font-weight: 700;
+            color: var(--cyan-neon);
+            text-shadow: 0 0 14px rgba(0,255,255,0.45);
+            line-height: 1;
+        }
+        .proof-stat .lbl {
+            display: block;
+            margin-top: 0.5rem;
+            font-size: 0.62rem;
+            color: var(--grey);
+            line-height: 1.45;
+        }
+
+        /* ── CONTACT ── */
+        #contact-wrap { text-align: center; }
+        #contact-wrap .sec-title { margin-bottom: 0.5rem; }
+        #contact-wrap .divider { margin: 1rem auto 2rem; }
+        .contact-sub { color: var(--grey); font-size: 0.95rem; max-width: 480px; margin: 0 auto 2.5rem; }
+
+        .contact-links { display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap; }
+        .contact-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.6rem;
+            padding: 0.75rem 1.5rem;
+            border: 1px solid rgba(136,0,255,0.35);
+            color: var(--grey);
+            text-decoration: none;
+            font-size: 0.82rem;
+            letter-spacing: 0.1em;
+            transition: all 0.3s;
+        }
+        .contact-link:hover {
+            border-color: var(--purple-neon);
+            color: var(--purple-neon);
+            box-shadow: 0 0 18px rgba(191,0,255,0.3);
+        }
+
+        /* ── FOOTER ── */
+        footer {
+            padding: 2.5rem 2rem;
+            text-align: center;
+            border-top: 1px solid rgba(136,0,255,0.15);
+            color: var(--grey);
+            font-size: 0.78rem;
+            line-height: 1.9;
+        }
+        footer a { color: var(--purple-neon); text-decoration: none; }
+        footer a:hover { text-shadow: 0 0 8px var(--purple-neon); }
+        .footer-logo { color: var(--purple-neon); text-shadow: 0 0 10px var(--purple-neon); font-weight: 700; font-size: 1rem; letter-spacing: 0.2em; }
+
+        /* ── PARTICLES ── */
+        .particle-field { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+        .particle {
+            position: absolute;
+            background: var(--purple-bright);
+            border-radius: 50%;
+            animation: float-up linear infinite;
+        }
+        @keyframes float-up {
+            0%   { transform: translateY(110vh) scale(0); opacity: 0; }
+            10%  { opacity: 0.4; }
+            90%  { opacity: 0.4; }
+            100% { transform: translateY(-20vh) scale(1); opacity: 0; }
+        }
+
+        /* ── RESPONSIVE ── */
+        @media (max-width: 768px) {
+            .about-grid { grid-template-columns: 1fr; }
+            .nav-links { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="particle-field" id="particles"></div>
+<div id="stars"></div>
+
+<!-- NAV -->
+<nav>
+    <a href="#hero" class="nav-logo">AXM</a>
+    <ul class="nav-links">
+        <li><a href="#about">About</a></li>
+        <li><a href="#axiomera">Axiomera</a></li>
+        <li><a href="#projects">Projects</a></li>
+        <li><a href="#contact">Contact</a></li>
+    </ul>
+</nav>
+
+<!-- HERO -->
+<div id="hero">
+    <div class="grid-bg">
+        <div class="grid-lines"></div>
+    </div>
+
+    <!-- Retro sun with stripes -->
+    <div class="retro-sun" id="sun"></div>
+
+    <div class="hero-content">
+        <p class="hero-tagline">// welcome to</p>
+        <h1 class="hero-title" data-text="AXIOMERA">AXIOMERA</h1>
+        <div class="hero-cta">
+            <a href="#axiomera" class="btn btn-primary">Explore Axiomera</a>
+            <a href="#about" class="btn btn-outline">Who am I?</a>
+        </div>
+    </div>
+
+    <div class="scroll-hint">▼ scroll ▼</div>
+</div>
+
+<!-- AI TRANSPARENCY BANNER -->
+<div class="ai-banner">
+    <strong>[ transparency ]</strong>&nbsp;
+    This website was designed and built by <strong>Claude</strong> (AI by Anthropic) — the code, layout, and visual presentation are AI-generated.
+    The <strong>ideas, projects, and all work showcased here are entirely my own</strong>, conceived and developed by me, not AI.
+</div>
+
+<!-- ABOUT -->
+<div class="section-wrap" id="about">
+    <p class="sec-label">// init: profile.exe</p>
+    <h2 class="sec-title">Hello, World.</h2>
+    <div class="divider"></div>
+
+    <div class="about-grid">
+        <div class="about-text">
+            <p>I'm <span class="hi">Lokesh</span> — a Biomedical Sciences student at the <span class="hi">University of Birmingham</span>, with an arguably reckless curiosity that refuses to stay in one lane.</p>
+            <p>My main ambition is <span class="glow">neurosurgery</span>, but I spend a significant amount of time wandering through <span class="hi">mechanical engineering</span>, <span class="hi">aerospace &amp; aerodynamics</span>, <span class="hi">biophysics</span>, and anything else that looks interesting enough to pull me in for a few weeks.</p>
+            <p>This site exists to reach people who might care about what I'm working on — collaborators, mentors, potential partners, or just curious minds who found their way here. You're welcome either way.</p>
+
+            <div class="tag-cloud">
+                <span class="tag">Biomedical Sciences</span>
+                <span class="tag">Neurosurgery (aspirant)</span>
+                <span class="tag">Computational Finance</span>
+                <span class="tag">Neuromorphic AI</span>
+                <span class="tag">Aerospace Dynamics</span>
+                <span class="tag">Biophysics</span>
+            </div>
+        </div>
+
+        <div class="profile-card">
+            <div class="corner c-tl"></div>
+            <div class="corner c-tr"></div>
+            <div class="corner c-bl"></div>
+            <div class="corner c-br"></div>
+
+            <div class="profile-row">
+                <div class="pr-label">Status</div>
+                <div class="pr-val"><span class="accent">// ONLINE</span> &mdash; actively building</div>
+            </div>
+            <div class="profile-row">
+                <div class="pr-label">Location</div>
+                <div class="pr-val">Dubai, UAE</div>
+            </div>
+            <div class="profile-row">
+                <div class="pr-label">Primary Study</div>
+                <div class="pr-val">Biomedical Sciences &rarr; Neurosurgery</div>
+            </div>
+            <div class="profile-row">
+                <div class="pr-label">Also Studying</div>
+                <div class="pr-val">Mech Eng &bull; Aerospace &bull; Biophysics</div>
+            </div>
+            <div class="profile-row">
+                <div class="pr-label">Open To</div>
+                <div class="pr-val">Collabs &bull; Mentors &bull; Interesting Convos</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- AXIOMERA -->
+<div class="section-wrap" id="axiomera">
+    <p class="sec-label">// load: axiomera.sys</p>
+    <h2 class="sec-title">Axiomera</h2>
+    <div class="divider"></div>
+
+    <p class="axm-intro">
+        <span class="hi">Axiomera</span> is my future company — not yet a legal entity, but very much a <span class="glow">real, operating framework</span>. It's the umbrella under which I'm developing ideas across domains that don't usually talk to each other: <span class="hi">finance</span>, <span class="hi">neuroscience</span>, <span class="hi">aerospace</span>, <span class="hi">biophysics</span>, and beyond.
+    </p>
+    <p class="axm-intro">
+        The ethos is simple: <span class="glow">don't wait</span>. You don't need to be registered to start building the things a company would build. Everything here is being developed now — real systems, real frameworks, real prototypes. Axiomera is the name I gave to the conviction that none of this has to wait for permission.
+    </p>
+
+    <div class="divisions">
+        <div class="div-card">
+            <div class="div-glyph">◈</div>
+            <div class="div-name">Axiomera Pharma</div>
+            <div class="div-desc">
+                Computational pharmacology and therapeutics. Building simulation systems that model how drugs behave — and interact — inside the body, grounded in real physiology and traceable to source.
+            </div>
+            <span class="status-badge status-active">● Active</span>
+        </div>
+
+        <div class="div-card">
+            <div class="div-glyph">◈</div>
+            <div class="div-name">Axiomera Neuro</div>
+            <div class="div-desc">
+                Neuromorphic computing and biologically-inspired AI. Building frameworks that take cues from how real brains work — not just how we model them.
+            </div>
+            <span class="status-badge status-active">● Active</span>
+        </div>
+
+        <div class="div-card">
+            <div class="div-glyph">◈</div>
+            <div class="div-name">Axiomera Aero</div>
+            <div class="div-desc">
+                Aerospace and aerodynamics research. Early-stage exploration into computational fluid dynamics and engineering systems design from the ground up.
+            </div>
+            <span class="status-badge status-forming">◌ Forming</span>
+        </div>
+
+        <div class="div-card">
+            <div class="div-glyph">◈</div>
+            <div class="div-name">Axiomera Bio</div>
+            <div class="div-desc">
+                Biophysics and biomedical systems at the intersection of physics and medicine — the home for clinically-adjacent research bridging hard science and surgical application.
+            </div>
+            <span class="status-badge status-forming">◌ Forming</span>
+        </div>
+    </div>
+</div>
+
+<!-- PROJECTS -->
+<div class="section-wrap" id="projects">
+    <p class="sec-label">// fetch: projects[]</p>
+    <h2 class="sec-title">Projects</h2>
+    <div class="divider"></div>
+
+    <p class="axm-intro" style="margin-bottom:2.5rem;">
+        A look at what's being built under Axiomera. These are honest snapshots — what each project is, what it's for, and where it's headed. <span class="hi">Not full reveals</span>: enough to tell the story, never the whole blueprint.
+    </p>
+
+    <div class="project-list">
+
+        <!-- FEATURED: PharmOS -->
+        <div class="project-card featured">
+            <span class="featured-flag">★ First Developed Prototype</span>
+            <div class="proj-head">
+                <div class="proj-name"><span class="ax">Axiomera</span> PharmOS</div>
+                <span class="proj-domain">Pharmacology</span>
+            </div>
+            <p class="proj-tagline">// a polypharmacy simulation platform</p>
+            <p class="proj-desc">
+                The first Axiomera idea taken from concept to a working prototype. PharmOS simulates what happens when multiple drugs share one body — modelling how each moves through the system and how they compete for the same metabolic enzymes, then layering in how a person's genetics shift those outcomes. The aim is simple but hard: predictions that are <span style="color:var(--white)">traceable and source-backed</span>, never black-box. It's a scientific scaffold, not a clinical tool — every number can be traced to where it came from.
+            </p>
+
+            <div class="sys-preview">
+                <div class="sys-bar">
+                    <span class="sys-dot r"></span>
+                    <span class="sys-dot y"></span>
+                    <span class="sys-dot g"></span>
+                    <span class="sys-path">pharmos://sim &mdash; patient-scaled PBPK &middot; theophylline<span class="blink">▌</span></span>
+                </div>
+                <div class="sys-body">
+                    <div class="ui-render">
+                        <!-- LEFT: patient inputs -->
+                        <div class="ui-col">
+                            <div class="ui-block">
+                                <div class="ui-h">▸ Patient · labs / organ function</div>
+                                <div class="ui-fields">
+                                    <div class="f"><span>Age</span><b>74</b></div>
+                                    <div class="f"><span>Sex</span><b>F</b></div>
+                                    <div class="f"><span>Weight</span><b>88 kg</b></div>
+                                    <div class="f"><span>eGFR</span><b class="warn">41</b></div>
+                                    <div class="f"><span>QTc</span><b class="warn">480</b></div>
+                                    <div class="f"><span>EF</span><b>55%</b></div>
+                                </div>
+                            </div>
+                            <div class="ui-block">
+                                <div class="ui-h">▸ Medications</div>
+                                <div class="ui-meds">
+                                    <div class="med"><span>warfarin</span><i>5 mg ×1</i></div>
+                                    <div class="med"><span>citalopram</span><i>20 mg ×1</i></div>
+                                    <div class="med"><span>omeprazole</span><i>20 mg ×1</i></div>
+                                </div>
+                            </div>
+                            <div class="ui-block">
+                                <div class="ui-h">▸ Genomics (VCF)</div>
+                                <div class="geno-pill">CYP2C19 · *2/*2 — poor metaboliser</div>
+                            </div>
+                            <button class="ui-run" type="button" tabindex="-1">▶ Run full assessment</button>
+                        </div>
+
+                        <!-- RIGHT: assessment output -->
+                        <div class="ui-col">
+                            <div class="ui-plot">
+                                <div class="ui-h cy">▸ Predicted plasma concentration · patient-scaled PBPK</div>
+                                <svg viewBox="0 0 340 122" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Predicted plasma concentration-time curves for warfarin, citalopram and omeprazole">
+                                    <g stroke="rgba(136,0,255,0.12)" stroke-width="1">
+                                        <line x1="8" y1="10" x2="8" y2="110"/>
+                                        <line x1="8" y1="110" x2="334" y2="110"/>
+                                    </g>
+                                    <path class="pk-line w" d="M8,96 C50,78 90,60 140,48 S240,33 332,30"/>
+                                    <path class="pk-line c" d="M8,84 L24,58 C44,72 58,76 74,74 L76,54 C96,69 110,73 126,71 L128,51 C148,66 162,70 178,68 L180,50 C200,65 214,69 230,67 L232,49 C252,64 266,68 282,66 L284,49 C300,60 314,62 332,62"/>
+                                    <path class="pk-line o" d="M8,94 L24,55 C34,82 42,92 56,94 L76,53 C86,81 94,91 110,93 L128,52 C138,80 146,90 162,92 L180,52 C190,80 198,90 214,92 L232,52 C242,80 250,90 266,92 L284,52 C296,78 308,86 332,90"/>
+                                </svg>
+                                <div class="plot-legend">
+                                    <span class="lg w">warfarin</span>
+                                    <span class="lg c">citalopram</span>
+                                    <span class="lg o">omeprazole</span>
+                                </div>
+                            </div>
+                            <div class="ui-h cy">Assessment — 14 findings</div>
+                            <div class="finding amber">
+                                <div class="fd-top"><span class="risk-badge mod">MODERATE</span> Additive QT / TdP burden</div>
+                                <div class="fd-sub">citalopram (known TdP risk) + omeprazole (conditional) &middot; additive index 1.09 &middot; correct K⁺ / Mg²⁺, obtain ECG</div>
+                            </div>
+                            <div class="finding red">
+                                <div class="fd-top"><span class="risk-badge high">HIGH</span> Renal toxicity risk</div>
+                                <div class="risk-bar"><i style="width:84%"></i></div>
+                                <div class="fd-sub">eGFR 41 — diminished renal reserve &middot; contributors: warfarin, omeprazole, citalopram &middot; dose-reduce renally-cleared agents</div>
+                            </div>
+                            <div class="finding sig">
+                                <div class="fd-top"><span class="risk-badge sigb">FAERS</span> Anticoagulation level above therapeutic</div>
+                                <div class="fd-sub">warfarin &middot; disproportionality signal · not yet mechanistically confirmed — monitor INR</div>
+                            </div>
+                            <div class="disposition">
+                                <span>Clinician disposition:</span>
+                                <span class="disp accept">Accept</span>
+                                <span class="disp modify">Modify</span>
+                                <span class="disp reject">Reject</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="ui-rec">
+                        <div class="ui-h cy">▸ Recommended dosing — risk-minimising (projected)</div>
+                        <table class="rec-table">
+                            <thead>
+                                <tr><th>Drug</th><th>Current</th><th>Recommended</th><th>Why</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="drug">warfarin <span class="chg-badge">CHANGE</span></td>
+                                    <td class="cur">5 mg ×1</td>
+                                    <td class="rec">3 mg ×1 ↓</td>
+                                    <td class="why">Anticoagulation projected above therapeutic; CYP2C9 interaction load with co-meds raises bleeding risk. Reduce and re-check INR.</td>
+                                </tr>
+                                <tr>
+                                    <td class="drug">citalopram <span class="chg-badge">CHANGE</span></td>
+                                    <td class="cur">20 mg ×1</td>
+                                    <td class="rec">10 mg ×1 ↓</td>
+                                    <td class="why">Poor CYP2C19 metaboliser + additive QT burden. Halve to stay under the FDA QT-prolongation ceiling.</td>
+                                </tr>
+                                <tr class="hold">
+                                    <td class="drug">omeprazole</td>
+                                    <td class="cur">20 mg ×1</td>
+                                    <td class="rec">20 mg ×1 ✓</td>
+                                    <td class="why">Within label and organ-function bounds — no change required.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p class="ui-caption"><span class="ui-disclaimer">⚠ Illustrative only</span> &mdash; the figures, curves and dose changes shown above are a <strong>mock-up for this website</strong>, <strong>not real output</strong>. The actual PharmOS program produces <span class="accent">real, sourced and considerably more accurate results</span>.</p>
+                </div>
+            </div>
+
+            <div class="mech">
+                <div class="mech-h">// how it works</div>
+                <div class="mech-flow">
+                    <div class="mech-step"><b>Genotype</b><small>patient VCF file</small></div>
+                    <span class="mech-arrow">→</span>
+                    <div class="mech-step"><b>Metaboliser</b><small>CPIC phenotype</small></div>
+                    <span class="mech-arrow">→</span>
+                    <div class="mech-step"><b>Enzyme activity</b><small>scalar in the clearance solve</small></div>
+                    <span class="mech-arrow">→</span>
+                    <div class="mech-step"><b>Personalized dose</b><small>capped to the FDA label</small></div>
+                </div>
+                <div class="mech-principles">
+                    <div><b>Coupled, not pairwise.</b> The whole regimen is solved as one coupled whole-body PBPK system of equations — so drug–drug interactions emerge from shared CYP-enzyme and transporter competition. Physics, not a lookup table of pairs.</div>
+                    <div><b>Genome inside the math.</b> A patient's CPIC phenotype becomes an enzyme-activity term <em>inside</em> the clearance calculation, not a footnote bolted on afterward.</div>
+                    <div><b>Label-anchored &amp; bounded.</b> Every personalized dose is hard-capped to the FDA maximum and carries a Monte-Carlo credible interval — wider when the model is less sure.</div>
+                    <div><b>Honest by construction.</b> Weak models are flagged and gated, a learned correction deploys only where it provably helps, and every value traces back to a source.</div>
+                </div>
+
+                <div class="proof-strip">
+                    <div class="proof-stat"><span class="num">82%</span><span class="lbl">real drug interactions caught in the right direction</span></div>
+                    <div class="proof-stat"><span class="num">94%</span><span class="lbl">known-lethal combinations flagged with a hard stop</span></div>
+                    <div class="proof-stat"><span class="num">100%</span><span class="lbl">directional agreement with CPIC / DPWG guidance</span></div>
+                    <div class="proof-stat"><span class="num">8,444</span><span class="lbl">pharmacogenomic rules wired into the maths</span></div>
+                </div>
+            </div>
+
+            <div class="proj-meta">
+                <div class="proj-meta-item"><span class="k">Domain</span><span class="v">Computational Pharmacology</span></div>
+                <div class="proj-meta-item"><span class="k">Stage</span><span class="v live">● Working Prototype</span></div>
+                <div class="proj-meta-item"><span class="k">Focus</span><span class="v">Drug–drug interactions</span></div>
+            </div>
+        </div>
+
+        <!-- Chronoglia -->
+        <div class="project-card">
+            <div class="proj-head">
+                <div class="proj-name"><span class="ax">Axiomera</span> Chronoglia</div>
+                <span class="proj-domain">Neuro</span>
+            </div>
+            <p class="proj-tagline">// a two-timescale neuromorphic framework</p>
+            <p class="proj-desc">
+                A computing framework inspired by the brain's support cells, not just its neurons. The core idea: run two clocks at once — a fast layer that thinks, and a slow "glial" layer that quietly reconfigures it over time. It's grounded in the real biology of spinal-cord-injury recovery, and explores what a second, slower computational rhythm can do that a single-speed system can't.
+            </p>
+            <div class="proj-meta">
+                <div class="proj-meta-item"><span class="k">Domain</span><span class="v">Neuromorphic Computing</span></div>
+                <div class="proj-meta-item"><span class="k">Stage</span><span class="v">◌ Research in Progress</span></div>
+                <div class="proj-meta-item"><span class="k">Focus</span><span class="v">Glial-inspired AI</span></div>
+            </div>
+        </div>
+
+        <!-- Aether / Flight -->
+        <div class="project-card">
+            <div class="proj-head">
+                <div class="proj-name"><span class="ax">Axiomera</span> Flight — Aether</div>
+                <span class="proj-domain">Aerospace</span>
+            </div>
+            <p class="proj-tagline">// a self-modelling flight computer</p>
+            <p class="proj-desc">
+                Two halves of one ambition: a hard-nosed audit of real rocket telemetry hardware — every flaw, with fixes — and a next-generation flight controller built on active inference, where the vehicle carries an internal model of itself and acts to minimise its own surprise. Aimed at flight systems that are safer, smarter, and honest about their own limits.
+            </p>
+            <div class="proj-meta">
+                <div class="proj-meta-item"><span class="k">Domain</span><span class="v">Aerospace & Control</span></div>
+                <div class="proj-meta-item"><span class="k">Stage</span><span class="v">◌ Blueprint / In Development</span></div>
+                <div class="proj-meta-item"><span class="k">Focus</span><span class="v">Active-inference control</span></div>
+            </div>
+        </div>
+
+        <!-- EMA-FDP / Flight -->
+        <div class="project-card">
+            <div class="proj-head">
+                <div class="proj-name"><span class="ax">Axiomera</span> Flight — EMA-FDP</div>
+                <span class="proj-domain">Aerospace</span>
+            </div>
+            <p class="proj-tagline">// autonomous decision policy for deep-space flyby</p>
+            <p class="proj-desc">
+                A decision framework for the kind of moment where Earth simply can't help in time. During an asteroid flyby — a one-shot science window with a 16–25 minute communication delay each way — a spacecraft has to decide for itself how to respond to a fault: push on, scale back, reconfigure, or play it safe. EMA-FDP works out the smartest of those calls, tested across tens of thousands of simulated flybys, so the most science survives when something goes wrong.
+            </p>
+            <div class="proj-meta">
+                <div class="proj-meta-item"><span class="k">Domain</span><span class="v">Autonomous Spacecraft</span></div>
+                <div class="proj-meta-item"><span class="k">Stage</span><span class="v">◌ Research in Progress</span></div>
+                <div class="proj-meta-item"><span class="k">Focus</span><span class="v">Fault-response policy</span></div>
+            </div>
+        </div>
+
+        <!-- BioResearch -->
+        <div class="project-card">
+            <div class="proj-head">
+                <div class="proj-name"><span class="ax">Axiomera</span> BioResearch</div>
+                <span class="proj-domain">Bio</span>
+            </div>
+            <p class="proj-tagline">// rethinking the glial problem in spinal-cord injury</p>
+            <p class="proj-desc">
+                A scientific review reframing how we think about the support cells of the nervous system after spinal-cord injury — the secondary damage cascade and why natural regeneration fails. The written foundation that feeds the biology behind Chronoglia, and the basis for deeper research to come. The full paper is <span style="color:var(--white)">slated for publication around August in a peer-reviewed, certified journal</span>.
+            </p>
+            <div class="proj-meta">
+                <div class="proj-meta-item"><span class="k">Domain</span><span class="v">Neuroscience / SCI</span></div>
+                <div class="proj-meta-item"><span class="k">Stage</span><span class="v">◌ Research in Progress</span></div>
+                <div class="proj-meta-item"><span class="k">Publication</span><span class="v accent" style="color:var(--cyan-neon)">~ August · certified journal</span></div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- CONTACT -->
+<div class="section-wrap" id="contact">
+    <div id="contact-wrap">
+        <p class="sec-label">// open: channel.connect</p>
+        <h2 class="sec-title">Get in Touch</h2>
+        <div class="divider"></div>
+        <p class="contact-sub">
+            Collaborator, mentor, investor, or just a curious human — I'm open to interesting conversations.
+        </p>
+        <div class="contact-links">
+            <a href="mailto:lxk446@student.bham.ac.uk" class="contact-link">
+                ✉ &nbsp;lxk446@student.bham.ac.uk
+            </a>
+            <a href="https://www.linkedin.com/in/lokesh-khandelwal-32259034b" target="_blank" rel="noopener" class="contact-link" id="linkedin-link">
+                ⊞ &nbsp;LinkedIn
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+    <div class="footer-logo">AXIOMERA</div>
+    <p style="margin-top:0.5rem;">Built by Lokesh K. &nbsp;|&nbsp; Dubai, UAE</p>
+    <p style="margin-top:0.8rem; font-size:0.72rem; color:rgba(136,80,200,0.6);">
+        <em>
+            This site was coded by <a href="https://claude.ai" target="_blank">Claude</a> (AI by Anthropic) — the website itself is AI-generated.<br>
+            Every idea, project, and piece of work shown here is entirely my own: conceived, developed, and built by me, not AI.
+        </em>
+    </p>
+    <p style="margin-top:1.2rem; color:rgba(136,80,255,0.35); font-size:0.68rem; letter-spacing:0.25em;">
+        &copy; 2026 AXIOMERA &nbsp;//&nbsp; ALL SYSTEMS ONLINE
+    </p>
+</footer>
+
+<script>
+(function () {
+    // ── Stars ──
+    const starsEl = document.getElementById('stars');
+    starsEl.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;';
+    for (let i = 0; i < 180; i++) {
+        const s = document.createElement('div');
+        s.classList.add('star');
+        const sz = Math.random() * 2.2 + 0.4;
+        s.style.cssText = `width:${sz}px;height:${sz}px;top:${Math.random()*100}%;left:${Math.random()*100}%;--dur:${2+Math.random()*4}s;--del:${Math.random()*5}s;`;
+        starsEl.appendChild(s);
+    }
+
+    // ── Retro sun stripes ──
+    const sun = document.getElementById('sun');
+    const stripeHeights = [12,8,6,5,5];
+    let offset = 35;
+    stripeHeights.forEach(h => {
+        const stripe = document.createElement('div');
+        stripe.classList.add('sun-stripe');
+        stripe.style.cssText = `height:${h}px;bottom:${offset}px;`;
+        sun.appendChild(stripe);
+        offset += h * 1.8;
+    });
+
+    // ── Floating particles ──
+    const pf = document.getElementById('particles');
+    for (let i = 0; i < 18; i++) {
+        const p = document.createElement('div');
+        p.classList.add('particle');
+        const sz = Math.random() * 3 + 1;
+        p.style.cssText = `width:${sz}px;height:${sz}px;left:${Math.random()*100}%;animation-delay:${Math.random()*15}s;animation-duration:${10+Math.random()*14}s;`;
+        pf.appendChild(p);
+    }
+
+    // ── Active nav link on scroll ──
+    const sections = ['hero','about','axiomera','projects','contact'];
+    const links = {};
+    sections.forEach(id => {
+        links[id] = document.querySelector(`.nav-links a[href="#${id}"]`);
+    });
+
+    const io = new IntersectionObserver(entries => {
+        entries.forEach(e => {
+            const l = links[e.target.id];
+            if (!l) return;
+            if (e.isIntersecting) {
+                Object.values(links).forEach(a => a && a.classList.remove('active'));
+                l.classList.add('active');
+            }
+        });
+    }, { threshold: 0.45 });
+
+    sections.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) io.observe(el);
+    });
+})();
+</script>
+</body>
+</html>
